@@ -2630,7 +2630,7 @@ function enterApp(username,forceShift){
   novLoad().then(function(){novUpdateBadge();novShowPopup();startNovPoll();});
 }
 
-function doLogin(){
+async function doLogin(){
   var u=document.getElementById('loginUser').value.trim().toUpperCase();
   var p=document.getElementById('loginPass').value;
   var user=USERS[u];
@@ -2639,13 +2639,13 @@ function doLogin(){
     document.getElementById('loginPass').value='';
     return;
   }
-  var effectivePass=_getEffectivePass(u);
-  if(effectivePass===null){
+  var check=await _checkPass(u,p);
+  if(check===null){
     document.getElementById('loginError').textContent='Error: contrasenas no cargadas. Verifique la conexion a GitHub.';
     document.getElementById('loginPass').value='';
     return;
   }
-  if(effectivePass!==p){
+  if(!check){
     document.getElementById('loginError').textContent='Usuario o contrasena incorrectos';
     document.getElementById('loginPass').value='';
     return;
@@ -4317,18 +4317,20 @@ async function selfChangePass(){
   if(!username||!USERS[username]){
     msgEl.textContent='Usuario no v\u00e1lido';msgEl.className='chgpw-msg err';return;
   }
-  var effectivePass=_getEffectivePass(username);
-  if(currentPass!==effectivePass){
+  var okCur=await _checkPass(username,currentPass);
+  if(!okCur){
     msgEl.textContent='Contrase\u00f1a actual incorrecta';msgEl.className='chgpw-msg err';return;
   }
   if(!newPass){
     msgEl.textContent='Ingrese la nueva contrase\u00f1a';msgEl.className='chgpw-msg err';return;
   }
+  var pwErr=_passPolicyError(newPass);
+  if(pwErr){msgEl.textContent=pwErr;msgEl.className='chgpw-msg err';return;}
   btnEl.disabled=true;
   // Save to GitHub
   var overrides=_getPasswordOverrides();
   if(!overrides)overrides={};
-  overrides[username]=newPass;
+  overrides[username]=await _hashPass(username,newPass);
   _setPasswordOverrides(overrides);
   await ghPushPasswords();
   var now=new Date();
@@ -4386,6 +4388,35 @@ function _applyPasswordOverrides(){
   // _getEffectivePass reads directly from _passOverrides
 }
 
+// Las contrasenas se guardan como hash SHA-256 (formato "h1:<hex>"), nunca en texto plano.
+var _PASS_SALT='nocronograma-v1';
+async function _hashPass(username,pass){
+  var data=new TextEncoder().encode(_PASS_SALT+'|'+String(username).toUpperCase()+'|'+pass);
+  var buf=await crypto.subtle.digest('SHA-256',data);
+  return 'h1:'+Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+}
+// Devuelve true/false, o null si no hay contrasena cargada para el usuario
+async function _checkPass(username,pass){
+  var stored=_getEffectivePass(username);
+  if(!stored)return null;
+  if(stored.indexOf('h1:')===0)return (await _hashPass(username,pass))===stored;
+  // Compatibilidad: valor viejo en texto plano -> si coincide, se migra a hash
+  if(stored!==pass)return false;
+  try{var o=_getPasswordOverrides();o[username]=await _hashPass(username,pass);_setPasswordOverrides(o);await ghPushPasswords();}catch(e){}
+  return true;
+}
+function _passPolicyError(p){
+  if(p.length<10)return 'M\u00ednimo 10 caracteres';
+  if(!/[A-Za-z]/.test(p)||!/[0-9]/.test(p))return 'Debe tener letras y n\u00fameros';
+  if(/^atos/i.test(p))return 'No uses contrase\u00f1as tipo Atos...';
+  return '';
+}
+function _randomPass(){
+  var cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  var a=new Uint32Array(12);crypto.getRandomValues(a);
+  var out='';for(var i=0;i<a.length;i++)out+=cs[a[i]%cs.length];
+  return out.slice(0,4)+'-'+out.slice(4,8)+'-'+out.slice(8);
+}
 function _getEffectivePass(username){
   var overrides=_getPasswordOverrides();
   if(overrides&&overrides[username])return overrides[username];
@@ -4404,7 +4435,7 @@ function openResetPassModal(){
       var roleLabel=isOp?'Operador':'Admin';
       var name=u.name||k;
       var currentPass=_getEffectivePass(k);
-      var masked=currentPass?('\u2022'.repeat(Math.min(currentPass.length,8))):'---';
+      var masked=currentPass?'\u2022\u2022\u2022\u2022\u2022\u2022':'---';
       h+='<div class=\"resetpass-row\" id=\"rprow_'+k+'\">'
         +'<div class=\"resetpass-info\">'
         +'<span class=\"resetpass-user\">'+k+'</span>'
@@ -4435,12 +4466,13 @@ async function resetPass(username){
     toast('Ingrese una contrase\u00f1a','warn');
     return;
   }
-  if(newPass.length<4){
-    toast('M\u00ednimo 4 caracteres','warn');
+  var pwErr=_passPolicyError(newPass);
+  if(pwErr){
+    toast(pwErr,'warn');
     return;
   }
   var overrides=_getPasswordOverrides();
-  overrides[username]=newPass;
+  overrides[username]=await _hashPass(username,newPass);
   _setPasswordOverrides(overrides);
   // Sync to GitHub
   await ghPushPasswords();
@@ -4451,15 +4483,15 @@ async function resetPass(username){
 async function resetToDefault(username){
   var u=USERS[username];
   if(!u)return;
-  var defaultPass='Atos.123$';
+  var tempPass=_randomPass();
   var overrides=_getPasswordOverrides();
   if(!overrides)overrides={};
-  overrides[username]=defaultPass;
+  overrides[username]=await _hashPass(username,tempPass);
   _setPasswordOverrides(overrides);
   // Sync to GitHub
   await ghPushPasswords();
-  toast('Contrase\u00f1a de '+username+' restaurada y sincronizada');
   openResetPassModal();
+  window.prompt('Contrase\u00f1a temporal de '+username+' (copiala y pasasela al operador):',tempPass);
 }
 
 
