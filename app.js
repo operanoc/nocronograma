@@ -158,6 +158,7 @@ async function ghFetchAll(){
   const result={};
   for(const f of files){
     if(!f.name.endsWith('.json'))continue;
+    if(f.name==='chat.json')continue; // chat interno deshabilitado
     if(f.name==='passwords.json')continue;
     const dateKey=f.name.replace('.json','');
     try{
@@ -2604,6 +2605,7 @@ function toggleChat(){
   }
 }
 function startChatPoll(){
+  return; // chat interno deshabilitado
   if(_chatPollTimer)return;
   _chatPoll();
   _chatPollTimer=setInterval(_chatPoll,_CHAT_POLL);
@@ -2612,6 +2614,7 @@ function stopChatPoll(){
   if(_chatPollTimer){clearInterval(_chatPollTimer);_chatPollTimer=null;}
 }
 function _chatPoll(){
+  return; // chat interno deshabilitado
   if(!currentUser)return;
   ghApi(GH_API+'/'+_CHAT_FILE+'?ref='+GH_CONFIG.branch+'&_t='+Date.now(),{headers:GH_HEADERS,cache:'no-store'})
   .then(function(r){
