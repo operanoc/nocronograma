@@ -832,6 +832,19 @@ main{max-width:1320px;padding:16px 20px}
 .login-input-wrap,.login-inputs-group{border-radius:4px!important}
 .login-forgot{color:var(--emerald-600)!important}
 .login-footer{color:rgba(255,255,255,.6)!important}
+
+/* Barra lateral fija (admin, pantallas anchas) */
+@media(min-width:1100px){
+  html.sidenav .admin-menu{transform:none!important;top:55px;width:220px;box-shadow:none;padding:0;z-index:90;background:var(--white);border-right:1px solid var(--gray-200)}
+  html.sidenav .admin-menu .menu-header{padding:14px 16px 10px;margin:0;background:var(--gray-50)!important;border-bottom:1px solid var(--gray-200)}
+  html.sidenav .admin-menu .menu-header span{color:var(--gray-500)!important;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+  html.sidenav .admin-menu .menu-header button{display:none}
+  html.sidenav .admin-menu button.menu-item{border-left:3px solid transparent;padding:10px 16px}
+  html.sidenav .admin-menu button.menu-item:hover{background:var(--emerald-50);border-left-color:var(--emerald-600)}
+  html.sidenav .admin-overlay{display:none!important}
+  html.sidenav main{margin-left:220px;margin-right:0;max-width:none;width:calc(100% - 220px)}
+  html.sidenav #adminMenuWrap{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -842,7 +855,7 @@ main{max-width:1320px;padding:16px 20px}
   <div class="login-box">
     <div class="login-logo-hex">
       <svg viewBox="0 0 100 100" fill="none">
-        <polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#0a1628" stroke="#A855F7" stroke-width="2.5"/>
+        <polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#1c2b36" stroke="#3ccf9f" stroke-width="2.5"/>
         <polygon points="50,12 85,32 85,68 50,88 15,68 15,32" fill="none" stroke="rgba(168,85,247,0.25)" stroke-width="1"/>
         <text x="50" y="56" text-anchor="middle" fill="#ffffff" font-size="26" font-weight="800" font-family="system-ui,Segoe UI,sans-serif">NOC</text>
         <circle cx="50" cy="78" r="5" stroke="#f77f00" stroke-width="1.5" fill="none"/>
@@ -896,18 +909,18 @@ main{max-width:1320px;padding:16px 20px}
 <!-- CHANGE PASSWORD -->
 <div class="chgpw-overlay" id="chgpwOverlay">
   <div class="chgpw-box">
-    <h3>CAMBIAR CONTRASE\u00d1A</h3>
-    <p class="chgpw-sub">Ingrese su usuario y contrase\u00f1a actual para continuar</p>
+    <h3>CAMBIAR CONTRASEÑA</h3>
+    <p class="chgpw-sub">Ingrese su usuario y contraseña actual para continuar</p>
     <div class="chgpw-field">
       <label class="chgpw-label">Usuario</label>
       <input class="chgpw-input" id="chgpwUser" type="text" placeholder="Su usuario" autocomplete="off" spellcheck="false">
     </div>
     <div class="chgpw-field">
-      <label class="chgpw-label">Contrase\u00f1a actual</label>
+      <label class="chgpw-label">Contraseña actual</label>
       <input class="chgpw-input" id="chgpwCurrent" type="password" placeholder="Clave actual" autocomplete="off">
     </div>
     <div class="chgpw-field">
-      <label class="chgpw-label">Nueva contrase\u00f1a</label>
+      <label class="chgpw-label">Nueva contraseña</label>
       <input class="chgpw-input" id="chgpwNew" type="password" placeholder="Nueva clave" autocomplete="off">
     </div>
     <div class="chgpw-msg" id="chgpwMsg"></div>
@@ -1018,7 +1031,7 @@ main{max-width:1320px;padding:16px 20px}
   <button class="menu-item" onclick="openAuditView();closeAdminMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Historial de auditoria</button>
   <button class="menu-item" onclick="openResetPassModal();closeAdminMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg> Blanquear contraseñas</button>
   <hr style="border:none;border-top:1px solid var(--gray-200);margin:8px 0">
-  <button class="menu-item" onclick="document.getElementById('historicImportInput').click();closeAdminMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Importar hist\u00f3ricos (XLSX)</button>
+  <button class="menu-item" onclick="document.getElementById('historicImportInput').click();closeAdminMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Importar históricos (XLSX)</button>
   <button class="menu-item" onclick="openNovAdminModal();closeAdminMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> Centro de Novedades</button>
   <hr style="border:none;border-top:1px solid var(--gray-200);margin:8px 0">
   </div>
@@ -4833,5 +4846,18 @@ async function novDelete(nid){
 }
 </script>
 
+<script>
+// Activa la barra lateral fija cuando el usuario logueado tiene menu de admin
+(function(){
+  function syncSidenav(){
+    var w=document.getElementById('adminMenuWrap');
+    var on=!!(typeof currentUser!=='undefined'&&currentUser)&&w&&w.style.display!=='none';
+    document.documentElement.classList.toggle('sidenav',!!on);
+  }
+  var mo=new MutationObserver(syncSidenav);
+  ['adminMenuWrap','loginOverlay'].forEach(function(id){var el=document.getElementById(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['style','class']});});
+  syncSidenav();
+})();
+</script>
 </body>
 </html>
