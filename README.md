@@ -6,7 +6,11 @@ Sistema web para el registro operativo del NOC (Network Operations Center). Perm
 
 ## Arquitectura
 
-- Aplicación de un solo archivo HTML (`index.html`), sin build tools, publicada en GitHub Pages.
+- Aplicación web sin build tools, publicada en GitHub Pages:
+  - `index.html` — estructura de la página
+  - `estilos.css` — estilos base · `tema.css` — tema visual (barra oscura, listas tipo tabla)
+  - `app.js` — lógica principal · `extras.js` — barra lateral, estado del turno, alertas, PDF, búsqueda, respaldo
+- Al publicar cambios, subir `APP_VERSION` en `index.html` (y los `?v=` de los archivos): la página detecta la versión nueva y se recarga sola.
 - Datos y usuarios en **Supabase** (proyecto `bitacora-noc`). El repo ya no guarda datos ni contraseñas.
 - La página usa solo la clave pública (publishable) de Supabase. Por sí sola no permite leer ni escribir nada:
   las tablas tienen RLS sin políticas y todo pasa por funciones del servidor que exigen una sesión válida.
@@ -25,6 +29,11 @@ Sistema web para el registro operativo del NOC (Network Operations Center). Perm
 
 Roles: `admin`, `operator`, `readonly` (solo lectura, no puede escribir). Novedades: solo admin.
 
+## Respaldo
+
+- Copia diaria automática a las 06:00 (hora Argentina) en la tabla `files_backup` (se guardan 30 días), vía `pg_cron`.
+- Desde el menú admin: **Descargar respaldo** baja un JSON con todos los datos.
+
 ## Funcionalidades
 
 - **Pollings** — Registro de inicio/fin por servidor, agrupados por país.
@@ -33,6 +42,10 @@ Roles: `admin`, `operator`, `readonly` (solo lectura, no puede escribir). Noveda
 - **Novedades** — Timeline cronológico con operador y hora.
 - **Pase de turno** — Obligatorio, bloquea el día para operadores.
 - **Dashboard** — Métricas y reportes por período (solo admin).
+- **Estado del turno** — Pendientes en vivo (pollings en curso, SIN AC, sin cargar; backups con error; procesos en ERROR) y alertas dentro de la app.
+- **Pase de turno** — Muestra los pendientes detectados, exige confirmarlos y los agrega al texto del pase.
+- **Buscar en historial** — Busca servidores, backups, procesos, notas y pases en todos los días.
+- **PDF** — Reporte del día, del período o de pases de turno.
 - **Calendario**, **Búsqueda**, **Exportar CSV**, **Importar XLSX** (solo admin).
 
 ## Administración de usuarios
