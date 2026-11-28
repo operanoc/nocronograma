@@ -1,64 +1,41 @@
 # Bitacora NOC — Sistema de Registro Operativo
 
-Sistema web para el registro operativo del NOC (Network Operations Center) . Permite a los operadores de cada turno registrar toda la actividad diaria: pollings de servidores, backups, procesos batch, novedades de turno y pase de turno.
-
-Aplicacion de un solo archivo HTML, sin dependencias de build, con almacenamiento en la nube via GitHub Contents API y sincronizacion automatica entre navegadores.
+Sistema web para el registro operativo del NOC (Network Operations Center). Permite a los operadores de cada turno registrar la actividad diaria: pollings de servidores, backups, procesos batch, novedades de turno y pase de turno.
 
 **URL:** https://operanoc.github.io/nocronograma/
 
-## Usuarios
+## Arquitectura
 
-### Operadores
+- Aplicación de un solo archivo HTML (`index.html`), sin build tools, publicada en GitHub Pages.
+- Datos y usuarios en **Supabase** (proyecto `bitacora-noc`). El repo ya no guarda datos ni contraseñas.
+- La página usa solo la clave pública (publishable) de Supabase. Por sí sola no permite leer ni escribir nada:
+  las tablas tienen RLS sin políticas y todo pasa por funciones del servidor que exigen una sesión válida.
+- Login validado en el servidor. Contraseñas con bcrypt. Sesiones de 24 h (se renuevan con el uso).
+- Bloqueo de 15 minutos tras 8 intentos fallidos.
+- Política de contraseñas: mínimo 10 caracteres, con letras y números.
 
-| Usuario | Nombre | Turnos |
-|---------|--------|--------|
-| STORREZ | Sebastian Torrez | Manana, Tarde, Noche |
-| DDIPINO | Daniel Di Pino | Manana (findes de semana) |
-| FGODOY | Fulgencio Godoy | Tarde (L-V) |
-| HNUNEZ | Humberto Nunez | Tarde (findes de semana) |
-| HMAGARINOS | Hugo Magarinos | Noche (L-V) |
-| GCASTELLANI | Gustavo Castellani | Noche (findes de semana) |
-| ARIVERO | Anibal Rivero | Noche (viernes) + backup |
-| OBALDOMIR | Omar Baldomir | Manana, Tarde (backup) |
+### Funciones del servidor (RPC)
 
-### Administradores
+| Función | Uso |
+|---|---|
+| `login`, `logout` | Inicio y cierre de sesión |
+| `change_password` | Cambio de clave propio |
+| `admin_set_password` | Blanqueo de clave (solo admin) |
+| `file_get`, `file_list`, `file_put` | Lectura y escritura de días, chat y novedades |
 
-| Usuario | Rol |
-|---------|-----|
-| OPERAADMIN | Admin principal |
-
+Roles: `admin`, `operator`, `readonly` (solo lectura, no puede escribir). Novedades: solo admin.
 
 ## Funcionalidades
 
-- **Pollings** — Registro de inicio/fin por servidor, agrupados por pais. Si no se cargan horarios se marca como "SIN AC"
-- **Backups** — Control con fecha, hora, duracion automatica, JOB y estado
-- **Procesos** — Checklist de procesos fijos + personalizados con estado OK/Error
-- **Novedades** — Timeline cronologico con operador y hora
-- **Pase de turno** — Obligatorio, bloquea el dia para operadores
-- **Dashboard** — Metricas y reportes por periodo (solo Admin)
-- **Sincronizacion** — Automatica via GitHub, funciona entre Chrome/Firefox/Edge
-- **Calendario** — Navegacion por fecha con indicadores visuales
-- **Busqueda** — Filtros de servidores y procesos
-- **Exportar** — Descarga en CSV
-- **Importar** — Carga desde XLSX (solo Admin)
+- **Pollings** — Registro de inicio/fin por servidor, agrupados por país.
+- **Backups** — Control con fecha, hora, duración automática, JOB y estado.
+- **Procesos** — Checklist de procesos fijos y personalizados con estado OK/Error.
+- **Novedades** — Timeline cronológico con operador y hora.
+- **Pase de turno** — Obligatorio, bloquea el día para operadores.
+- **Dashboard** — Métricas y reportes por período (solo admin).
+- **Calendario**, **Búsqueda**, **Exportar CSV**, **Importar XLSX** (solo admin).
 
-## Archivos
+## Administración de usuarios
 
-```
-nocronograma/
-  index.html          — Aplicacion completa
-  login-bg.png        — Fondo de login
-  .gitignore
-  README.md
-  data/
-    *.json            — Datos de cada dia (auto-generados)
-    passwords.json    — Overrides de contrasenas
-```
-
-## Arquitectura
-
-- Single HTML file, sin build tools
-- GitHub Contents API para persistencia
-- Sincronizacion con debounce de 500ms
-- Cache de SHA para optimizar PUTs
-- Token ofuscado como array de char codes
+Los usuarios se gestionan en Supabase (tabla `app_users`), desde el SQL Editor del proyecto.
+Las claves se blanquean desde la app (menú admin) o con `admin_set_password`.
