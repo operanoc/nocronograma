@@ -2679,7 +2679,8 @@ async function doLogin(){
     document.getElementById('loginPass').value='';
     return;
   }
-  if(res&&res.token){sessionStorage.setItem('bitacora_sess',res.token);_sbExpiredShown=false;}
+  if(res&&res.token){sessionStorage.setItem('bitacora_sess',res.token);_sbExpiredShown=false;
+    if(res.role&&USERS[u]){USERS[u].role=res.role;sessionStorage.setItem('bitacora_role',res.role);}}
   if(!res||!res.token){
     document.getElementById('loginError').textContent='Usuario o contrasena incorrectos';
     document.getElementById('loginPass').value='';
@@ -2723,6 +2724,7 @@ function doLogout(){
   _chatOpen=false;
   var _oldTok=_sbTok();if(_oldTok){sbRpc('logout',{p_token:_oldTok}).catch(function(){});}
   sessionStorage.removeItem('bitacora_sess');
+  sessionStorage.removeItem('bitacora_role');
   sessionStorage.removeItem('bitacora_user');
   sessionStorage.removeItem('bitacora_operator');
   sessionStorage.removeItem('bitacora_shiftKey');
@@ -2736,6 +2738,7 @@ function doLogout(){
   document.getElementById('loginPass').value='';
 }
 function checkSession(){
+  try{var _r=sessionStorage.getItem('bitacora_role'),_u=sessionStorage.getItem('bitacora_user');if(_r&&_u&&USERS[_u])USERS[_u].role=_r;}catch(e){}
   var u=sessionStorage.getItem('bitacora_user');
   if(u&&USERS[u]&&_sbTok()){
     var savedShiftKey=sessionStorage.getItem('bitacora_shiftKey')||'ADMIN';
