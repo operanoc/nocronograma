@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta http-equiv="X-Frame-Options" content="DENY">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://cdn.sheetjs.com; img-src 'self' data:; font-src 'self' data:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co https://cdn.sheetjs.com; img-src 'self' data:; font-src 'self' data:;">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Bitácora NOC — bitacoranoc.com</title>
 <style>
@@ -1107,27 +1107,61 @@ html.dark .notif-item.unread{background:#082f49}
 <script>
 const INITIAL_DATA = {};
 
-// ===== GITHUB API STORAGE =====
-// Token decodificado desde arreglo (evita deteccion de secret scanning)
-const _tkParts=[103,104,112,95,73,71,106,65,117,50,48,70,105,54,116,120,82,118,69,120,122,88,65,69,119,84,110,57,98,105,118,82,119,109,51,90,66,49,105,120];
-function _decodeTK(){return _tkParts.map(c=>String.fromCharCode(c)).join('');}
-const GH_CONFIG={
-  owner:'operanoc',
-  repo:'nocronograma',
-  token:_decodeTK(),
-  branch:'main',
-  dataDir:'data'
-};
-const GH_API='https://api.github.com/repos/'+GH_CONFIG.owner+'/'+GH_CONFIG.repo+'/contents';
-function refreshGHHeaders(){
-  GH_HEADERS={
-    'Authorization':'Bearer '+GH_CONFIG.token,
-    'Accept':'application/vnd.github.v3+json',
-    'Content-Type':'application/json'
-  };
-}
+// ===== ALMACENAMIENTO (Supabase) =====
+// La clave "anon" de Supabase es publica por diseno: sin una sesion valida no permite leer ni escribir nada.
+const SB_URL='https://qhhsqoydsnpmpvfkyxpf.supabase.co';
+const SB_KEY='sb_publishable_ZvU1Q_ob5-ybJJV1L2ZyNA_rHAqrFI1';
+// Se mantiene la forma de la GitHub Contents API para no reescribir toda la app.
+const GH_CONFIG={token:'supabase',branch:'main',dataDir:'data'};
+const GH_API='sb:/files';
 let GH_HEADERS={};
-refreshGHHeaders();
+function refreshGHHeaders(){}
+function _sbTok(){try{return sessionStorage.getItem('bitacora_sess')||'';}catch(e){return '';}}
+async function sbRpc(fn,args){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',cache:'no-store',
+    headers:{apikey:SB_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(args||{})});
+  const t=await r.text();
+  if(!r.ok){
+    var msg=t;try{msg=JSON.parse(t).message||t;}catch(e){}
+    var err=new Error(msg);err.status=r.status;
+    if(r.status===403&&/Sesi.n vencida/.test(msg))_sbSessionExpired();
+    throw err;
+  }
+  return t?JSON.parse(t):null;
+}
+var _sbExpiredShown=false;
+function _sbSessionExpired(){
+  if(_sbExpiredShown||!currentUser)return;
+  _sbExpiredShown=true;
+  try{sessionStorage.clear();}catch(e){}
+  try{toast('Tu sesión venció. Volvé a iniciar sesión.','warn');}catch(e){}
+  setTimeout(function(){location.reload();},1500);
+}
+function _sbResp(status,obj){return{ok:status>=200&&status<300,status:status,json:async function(){return obj;},text:async function(){return JSON.stringify(obj);}};}
+// Emula GET/PUT de la GitHub Contents API sobre Supabase
+async function ghApi(url,opts){
+  opts=opts||{};
+  var path=url.slice(GH_API.length+1).split('?')[0];
+  try{
+    if(!_sbTok())return _sbResp(401,{message:'Sin sesion'});
+    if((opts.method||'GET')==='GET'){
+      if(!/\.json$/.test(path)){
+        var list=await sbRpc('file_list',{p_token:_sbTok(),p_dir:path});
+        return _sbResp(200,list||[]);
+      }
+      var f=await sbRpc('file_get',{p_token:_sbTok(),p_path:path});
+      if(!f)return _sbResp(404,{message:'Not Found'});
+      return _sbResp(200,{sha:f.sha,content:utf8ToBase64(f.content)});
+    }
+    var b=JSON.parse(opts.body||'{}');
+    var content=decodeURIComponent(escape(atob(String(b.content||'').replace(/\s/g,''))));
+    var res=await sbRpc('file_put',{p_token:_sbTok(),p_path:path,p_content:content,p_sha:b.sha||null});
+    return _sbResp(200,{content:{sha:res.sha}});
+  }catch(e){
+    return _sbResp(e.status===409?409:(e.status||500),{message:e.message});
+  }
+}
 
 let currentDate=(function(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})(),activeTab='pollings',calMonth,calYear,store={};
 const SEARCH=document.getElementById('searchInput');
@@ -1203,7 +1237,7 @@ async function ghPushDay(dateKey,dayData){
   const body={message:'bitacora: actualizar '+dateKey,content:content,branch:GH_CONFIG.branch};
   // If we know the SHA, include it for update
   if(_ghSHAs[dateKey]){body.sha=_ghSHAs[dateKey];}
-  const resp=await fetch(GH_API+'/'+path,{method:'PUT',headers:GH_HEADERS,body:JSON.stringify(body)});
+  const resp=await ghApi(GH_API+'/'+path,{method:'PUT',headers:GH_HEADERS,body:JSON.stringify(body)});
   if(!resp.ok)throw new Error('GitHub API '+resp.status+': '+await resp.text());
   const data=await resp.json();
   _ghSHAs[dateKey]=data.content.sha;
@@ -1212,7 +1246,7 @@ async function ghPushDay(dateKey,dayData){
 // Fetch a single day file from GitHub
 async function ghFetchDay(dateKey){
   const path=GH_CONFIG.dataDir+'/'+dateKey+'.json';
-  const resp=await fetch(GH_API+'/'+path+'?ref='+GH_CONFIG.branch+'&_t='+Date.now(),{headers:GH_HEADERS,cache:'no-store'});
+  const resp=await ghApi(GH_API+'/'+path+'?ref='+GH_CONFIG.branch+'&_t='+Date.now(),{headers:GH_HEADERS,cache:'no-store'});
   if(resp.status===404)return null;
   if(!resp.ok)throw new Error('GitHub API '+resp.status);
   const data=await resp.json();
@@ -1224,7 +1258,7 @@ async function ghFetchDay(dateKey){
 // Fetch all day files from the data/ directory
 async function ghFetchAll(){
   const _cb='_t='+Date.now();
-  const resp=await fetch(GH_API+'/'+GH_CONFIG.dataDir+'?ref='+GH_CONFIG.branch+'&'+_cb,{headers:GH_HEADERS,cache:'no-store'});
+  const resp=await ghApi(GH_API+'/'+GH_CONFIG.dataDir+'?ref='+GH_CONFIG.branch+'&'+_cb,{headers:GH_HEADERS,cache:'no-store'});
   if(resp.status===404)return{};
   if(!resp.ok)throw new Error('GitHub API '+resp.status);
   const files=await resp.json();
@@ -1249,7 +1283,7 @@ function loadStoreLocal(){
   try{localStorage.setItem('bitacora_v2',JSON.stringify(store));}catch(e){}
 }
 async function syncFromGitHub(){
-  if(!GH_CONFIG.token)return;
+  if(!_sbTok())return;
   console.log('[sync] syncFromGitHub iniciando...');
   setSyncStatus('saving');
   try{
@@ -2584,7 +2618,6 @@ function enterApp(username,forceShift){
     sessionStorage.removeItem('bitacora_operator');
   }
 
-  GH_CONFIG.token=_decodeTK();refreshGHHeaders();
   document.getElementById('loginOverlay').classList.add('hide');
   document.getElementById('userBar').style.display='flex';
   document.getElementById('userNameDisplay').textContent=username;
@@ -2639,13 +2672,15 @@ async function doLogin(){
     document.getElementById('loginPass').value='';
     return;
   }
-  var check=await _checkPass(u,p);
-  if(check===null){
-    document.getElementById('loginError').textContent='Error: contrasenas no cargadas. Verifique la conexion a GitHub.';
+  var res=null;
+  try{res=await sbRpc('login',{p_user:u,p_pass:p});}
+  catch(e){
+    document.getElementById('loginError').textContent=(e.status===403?e.message:'No se pudo conectar con el servidor. Reintente.');
     document.getElementById('loginPass').value='';
     return;
   }
-  if(!check){
+  if(res&&res.token){sessionStorage.setItem('bitacora_sess',res.token);_sbExpiredShown=false;}
+  if(!res||!res.token){
     document.getElementById('loginError').textContent='Usuario o contrasena incorrectos';
     document.getElementById('loginPass').value='';
     return;
@@ -2686,6 +2721,8 @@ function doLogout(){
   document.getElementById('chatFab').style.display='none';
   document.getElementById('chatPanel').classList.remove('show');
   _chatOpen=false;
+  var _oldTok=_sbTok();if(_oldTok){sbRpc('logout',{p_token:_oldTok}).catch(function(){});}
+  sessionStorage.removeItem('bitacora_sess');
   sessionStorage.removeItem('bitacora_user');
   sessionStorage.removeItem('bitacora_operator');
   sessionStorage.removeItem('bitacora_shiftKey');
@@ -2699,9 +2736,8 @@ function doLogout(){
   document.getElementById('loginPass').value='';
 }
 function checkSession(){
-  GH_CONFIG.token=_decodeTK();refreshGHHeaders();
   var u=sessionStorage.getItem('bitacora_user');
-  if(u&&USERS[u]){
+  if(u&&USERS[u]&&_sbTok()){
     var savedShiftKey=sessionStorage.getItem('bitacora_shiftKey')||'ADMIN';
     currentUser={username:u,role:USERS[u].role,shiftKey:savedShiftKey,name:USERS[u].name};
     document.getElementById('loginOverlay').classList.add('hide');
@@ -2764,7 +2800,7 @@ function openDashboard(){
 async function _loadDashCalendarDays(){
   if(_dashCalDaysLoaded)return;
   try{
-    const resp=await fetch(GH_API+'/'+GH_CONFIG.dataDir+'?ref='+GH_CONFIG.branch,{headers:GH_HEADERS});
+    const resp=await ghApi(GH_API+'/'+GH_CONFIG.dataDir+'?ref='+GH_CONFIG.branch,{headers:GH_HEADERS});
     if(!resp.ok)return;
     const files=await resp.json();
     files.forEach(function(f){
@@ -3681,7 +3717,7 @@ function stopChatPoll(){
 }
 function _chatPoll(){
   if(!currentUser)return;
-  fetch(GH_API+'/'+_CHAT_FILE+'?ref='+GH_CONFIG.branch+'&_t='+Date.now(),{headers:GH_HEADERS,cache:'no-store'})
+  ghApi(GH_API+'/'+_CHAT_FILE+'?ref='+GH_CONFIG.branch+'&_t='+Date.now(),{headers:GH_HEADERS,cache:'no-store'})
   .then(function(r){
     if(r.status===404){_chatSha=null;return null;}
     if(!r.ok)throw new Error(r.status);
@@ -3915,7 +3951,7 @@ function sendChat(){
   _chatPush(msg);
 }
 function _chatPush(msg){
-  fetch(GH_API+'/'+_CHAT_FILE+'?ref='+GH_CONFIG.branch+'&_t='+Date.now(),{headers:GH_HEADERS,cache:'no-store'})
+  ghApi(GH_API+'/'+_CHAT_FILE+'?ref='+GH_CONFIG.branch+'&_t='+Date.now(),{headers:GH_HEADERS,cache:'no-store'})
   .then(function(r){
     if(r.status===404){
       _chatSha=null;
@@ -3935,12 +3971,12 @@ function _chatPush(msg){
     });
   })
   .then(function(payload){
-    return fetch(GH_API+'/'+_CHAT_FILE,{
+    return ghApi(GH_API+'/'+_CHAT_FILE,{
       method:'PUT',headers:GH_HEADERS,cache:'no-store',
       body:JSON.stringify({message:'chat: '+msg.from,content:payload.content,sha:payload.sha})
     }).then(function(r){
       if(r.status===409){
-        return fetch(GH_API+'/'+_CHAT_FILE+'?ref='+GH_CONFIG.branch+'&_t='+Date.now(),{headers:GH_HEADERS,cache:'no-store'})
+        return ghApi(GH_API+'/'+_CHAT_FILE+'?ref='+GH_CONFIG.branch+'&_t='+Date.now(),{headers:GH_HEADERS,cache:'no-store'})
         .then(function(r2){return r2.json();})
         .then(function(ghData){
           var parsed=_chatDecode(ghData);
@@ -3951,7 +3987,7 @@ function _chatPush(msg){
           if(msgs.length>_CHAT_MAX)msgs=msgs.slice(-_CHAT_MAX);
           _chatMessages=msgs;
           var c=utf8ToBase64(JSON.stringify({messages:msgs}));
-          return fetch(GH_API+'/'+_CHAT_FILE,{
+          return ghApi(GH_API+'/'+_CHAT_FILE,{
             method:'PUT',headers:GH_HEADERS,
             body:JSON.stringify({message:'chat: '+msg.from,content:c,sha:ghData.sha})
           }).then(function(r3){
@@ -4317,22 +4353,17 @@ async function selfChangePass(){
   if(!username||!USERS[username]){
     msgEl.textContent='Usuario no v\u00e1lido';msgEl.className='chgpw-msg err';return;
   }
-  var okCur=await _checkPass(username,currentPass);
-  if(!okCur){
-    msgEl.textContent='Contrase\u00f1a actual incorrecta';msgEl.className='chgpw-msg err';return;
-  }
+
   if(!newPass){
     msgEl.textContent='Ingrese la nueva contrase\u00f1a';msgEl.className='chgpw-msg err';return;
   }
   var pwErr=_passPolicyError(newPass);
   if(pwErr){msgEl.textContent=pwErr;msgEl.className='chgpw-msg err';return;}
   btnEl.disabled=true;
-  // Save to GitHub
-  var overrides=_getPasswordOverrides();
-  if(!overrides)overrides={};
-  overrides[username]=await _hashPass(username,newPass);
-  _setPasswordOverrides(overrides);
-  await ghPushPasswords();
+  var okChg=false;
+  try{okChg=await sbRpc('change_password',{p_user:username,p_old:currentPass,p_new:newPass});}
+  catch(e){btnEl.disabled=false;msgEl.textContent=e.message||'Error de conexi\u00f3n';msgEl.className='chgpw-msg err';return;}
+  if(!okChg){btnEl.disabled=false;msgEl.textContent='Contrase\u00f1a actual incorrecta';msgEl.className='chgpw-msg err';return;}
   var now=new Date();
   var todayStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
   if(!store[todayStr])getDay(todayStr);
@@ -4340,7 +4371,7 @@ async function selfChangePass(){
   if(!day.audit)day.audit=[];
   var ts=_fmt24(new Date());
   day.audit.push({type:'password_change',user:username,timestamp:ts,detail:'Cambio de contrase\u00f1a propio (self-service)'});
-  try{await ghPushDay(todayStr,day);}catch(e){}
+  if(_sbTok()){try{await ghPushDay(todayStr,day);}catch(e){}}
   msgEl.textContent='Contrase\u00f1a cambiada con \u00e9xito';msgEl.className='chgpw-msg ok';
   setTimeout(function(){chgpwClose();},1800);
 }
@@ -4352,59 +4383,14 @@ function _setPasswordOverrides(o){_passOverrides=o;}
 var _passOverrides=null;
 var _passFileSHA=null;
 
-// Fetch password overrides from GitHub (data/passwords.json)
-async function ghFetchPasswords(){
-  try{
-    const path='data/passwords.json';
-    const resp=await fetch(GH_API+'/'+path+'?ref='+GH_CONFIG.branch+'&_t='+Date.now(),{headers:GH_HEADERS,cache:'no-store'});
-    if(resp.status===404){_passOverrides={};_passFileSHA=null;return;}
-    if(!resp.ok)return;
-    const data=await resp.json();
-    _passFileSHA=data.sha;
-    const parsed=JSON.parse(decodeURIComponent(escape(atob(data.content))));
-    _passOverrides=parsed;
-    // Apply to USERS in memory
-    _applyPasswordOverrides();
-  }catch(e){console.warn('Failed to fetch passwords',e);}
-}
-
-// Push password overrides to GitHub (data/passwords.json)
-async function ghPushPasswords(){
-  if(!_passOverrides)return;
-  try{
-    const path='data/passwords.json';
-    const content=utf8ToBase64(JSON.stringify(_passOverrides,null,2));
-    const body={message:'passwords: actualizar',content:content,branch:GH_CONFIG.branch};
-    if(_passFileSHA)body.sha=_passFileSHA;
-    const resp=await fetch(GH_API+'/'+path,{method:'PUT',headers:GH_HEADERS,body:JSON.stringify(body)});
-    if(!resp.ok){console.warn('Failed to push passwords',await resp.text());return;}
-    const data=await resp.json();
-    _passFileSHA=data.content.sha;
-  }catch(e){console.warn('Failed to push passwords',e);}
-}
-
+async function ghFetchPasswords(){}
+async function ghPushPasswords(){}
 function _applyPasswordOverrides(){
   // Passwords are now stored exclusively in passwords.json (GitHub)
   // _getEffectivePass reads directly from _passOverrides
 }
 
-// Las contrasenas se guardan como hash SHA-256 (formato "h1:<hex>"), nunca en texto plano.
-var _PASS_SALT='nocronograma-v1';
-async function _hashPass(username,pass){
-  var data=new TextEncoder().encode(_PASS_SALT+'|'+String(username).toUpperCase()+'|'+pass);
-  var buf=await crypto.subtle.digest('SHA-256',data);
-  return 'h1:'+Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-}
-// Devuelve true/false, o null si no hay contrasena cargada para el usuario
-async function _checkPass(username,pass){
-  var stored=_getEffectivePass(username);
-  if(!stored)return null;
-  if(stored.indexOf('h1:')===0)return (await _hashPass(username,pass))===stored;
-  // Compatibilidad: valor viejo en texto plano -> si coincide, se migra a hash
-  if(stored!==pass)return false;
-  try{var o=_getPasswordOverrides();o[username]=await _hashPass(username,pass);_setPasswordOverrides(o);await ghPushPasswords();}catch(e){}
-  return true;
-}
+// Las contrasenas se validan y guardan en el servidor (Supabase, bcrypt). El navegador nunca las ve.
 function _passPolicyError(p){
   if(p.length<10)return 'M\u00ednimo 10 caracteres';
   if(!/[A-Za-z]/.test(p)||!/[0-9]/.test(p))return 'Debe tener letras y n\u00fameros';
@@ -4415,13 +4401,10 @@ function _randomPass(){
   var cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
   var a=new Uint32Array(12);crypto.getRandomValues(a);
   var out='';for(var i=0;i<a.length;i++)out+=cs[a[i]%cs.length];
+  if(!/[0-9]/.test(out)||!/[A-Za-z]/.test(out))return _randomPass();
   return out.slice(0,4)+'-'+out.slice(4,8)+'-'+out.slice(8);
 }
-function _getEffectivePass(username){
-  var overrides=_getPasswordOverrides();
-  if(overrides&&overrides[username])return overrides[username];
-  return null;
-}
+function _getEffectivePass(username){return USERS[username]?'set':null;}
 
 function openResetPassModal(){
   _adminGate(function(){
@@ -4449,7 +4432,7 @@ function openResetPassModal(){
         +(currentPass&&!isOp?'':'<button class=\"resetpass-reset\" onclick=\"resetToDefault(\''+k+'\')\">Blanquear</button>')
         +'</div></div>';
     }
-    h+='</div><div class=\"resetpass-hint\">Las contrase\u00f1as se sincronizan con GitHub (todos los navegadores).</div>';
+    h+='</div><div class=\"resetpass-hint\">Las contrase\u00f1as se guardan cifradas en el servidor.</div>';
 
     document.getElementById('modalTitle').textContent='Blanquear / Cambiar Contrase\u00f1as';
     document.getElementById('modalBody').innerHTML=h;
@@ -4471,12 +4454,9 @@ async function resetPass(username){
     toast(pwErr,'warn');
     return;
   }
-  var overrides=_getPasswordOverrides();
-  overrides[username]=await _hashPass(username,newPass);
-  _setPasswordOverrides(overrides);
-  // Sync to GitHub
-  await ghPushPasswords();
-  toast('Contrase\u00f1a de '+username+' actualizada y sincronizada');
+  try{await sbRpc('admin_set_password',{p_token:_sbTok(),p_user:username,p_new:newPass});}
+  catch(e){toast(e.message||'Error al guardar','warn');return;}
+  toast('Contrase\u00f1a de '+username+' actualizada');
   openResetPassModal();
 }
 
@@ -4484,12 +4464,8 @@ async function resetToDefault(username){
   var u=USERS[username];
   if(!u)return;
   var tempPass=_randomPass();
-  var overrides=_getPasswordOverrides();
-  if(!overrides)overrides={};
-  overrides[username]=await _hashPass(username,tempPass);
-  _setPasswordOverrides(overrides);
-  // Sync to GitHub
-  await ghPushPasswords();
+  try{await sbRpc('admin_set_password',{p_token:_sbTok(),p_user:username,p_new:tempPass});}
+  catch(e){toast(e.message||'Error al blanquear','warn');return;}
   openResetPassModal();
   window.prompt('Contrase\u00f1a temporal de '+username+' (copiala y pasasela al operador):',tempPass);
 }
@@ -4498,10 +4474,9 @@ async function resetToDefault(username){
 // On load, fetch password overrides from GitHub, sync data, then render
 (async function(){
   console.log('[init] Iniciando carga...');
-  await ghFetchPasswords();
   loadStoreLocal();
-  // ALWAYS sync from GitHub FIRST to get latest data from any browser
-  if(GH_CONFIG.token){
+  // Sincroniza solo si hay una sesion abierta
+  if(_sbTok()){
     try{
       setSyncStatus('saving');
       const ghData=await ghFetchAll();
@@ -4549,7 +4524,7 @@ var _novFile='_novedades.json';
 
 async function novLoad(){
   try{
-    var resp=await fetch(GH_API+'/'+_novFile+'?ref='+GH_CONFIG.branch+'&_t='+Date.now(),{headers:GH_HEADERS,cache:'no-store'});
+    var resp=await ghApi(GH_API+'/'+_novFile+'?ref='+GH_CONFIG.branch+'&_t='+Date.now(),{headers:GH_HEADERS,cache:'no-store'});
     if(resp.status===404){_novData=[];_novSHA=null;return;}
     if(!resp.ok)throw new Error(resp.status);
     var data=await resp.json();
@@ -4590,7 +4565,7 @@ async function novSave(){
   var b64=utf8ToBase64(JSON.stringify(_novData,null,2));
   var body={message:'novedades: actualizar',content:b64,branch:GH_CONFIG.branch};
   if(_novSHA)body.sha=_novSHA;
-  var resp=await fetch(GH_API+'/'+_novFile,{method:'PUT',headers:GH_HEADERS,body:JSON.stringify(body)});
+  var resp=await ghApi(GH_API+'/'+_novFile,{method:'PUT',headers:GH_HEADERS,body:JSON.stringify(body)});
   if(!resp.ok)throw new Error('Guardar novedades: '+resp.status);
   var data=await resp.json();
   _novSHA=data.content.sha;
