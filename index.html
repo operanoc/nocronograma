@@ -845,6 +845,24 @@ main{max-width:1320px;padding:16px 20px}
   html.sidenav main{margin-left:220px;margin-right:0;max-width:none;width:calc(100% - 220px)}
   html.sidenav #adminMenuWrap{display:none!important}
 }
+
+/* Login usable en pantallas bajas */
+.login-overlay{overflow-y:auto!important;align-items:flex-start!important;padding:16px 0}
+.login-box{margin:auto!important}
+@media(max-height:720px){
+  .login-box{padding:22px 32px!important}
+  .login-box > div:first-child svg{width:54px!important;height:54px!important}
+  .login-subtitle2{margin-bottom:14px!important}
+  .login-bottom-row{margin-top:12px!important}
+  .login-footer{display:none!important}
+  main{padding-top:10px}
+  .date-nav{padding:8px 14px;margin-bottom:8px}
+  .date-btn{width:32px;height:32px}.date-display{padding:6px 12px}
+  .quick-bar{padding:6px 10px;margin-bottom:8px}
+  .stats{gap:8px;margin-bottom:8px}
+  .stat-card{padding:8px 14px}.stat-value{font-size:20px}
+  .empty-state{padding:16px 12px}
+}
 </style>
 </head>
 <body>
@@ -4857,6 +4875,18 @@ async function novDelete(nid){
   var mo=new MutationObserver(syncSidenav);
   ['adminMenuWrap','loginOverlay'].forEach(function(id){var el=document.getElementById(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['style','class']});});
   syncSidenav();
+})();
+</script>
+<script>
+// Si hay una version nueva publicada, recarga una sola vez para no quedar con la vieja en cache
+var APP_VERSION='20261128-6';
+(function(){
+  fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var m=t.match(/APP_VERSION='([^']+)'/);
+    if(!m||m[1]===APP_VERSION)return;
+    try{if(sessionStorage.getItem('bitacora_ver_try')===m[1])return;sessionStorage.setItem('bitacora_ver_try',m[1]);}catch(e){return;}
+    location.replace(location.pathname+'?v='+m[1]);
+  }).catch(function(){});
 })();
 </script>
 </body>
