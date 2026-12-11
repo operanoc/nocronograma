@@ -105,16 +105,16 @@ function _userLabel(u){
 function _userBadge(u){
   if(!u||!isAdmin())return '';
   var label=_userLabel(u);
-  return '<span style="font-size:10px;color:var(--gray-500);background:var(--gray-100);padding:1px 7px;border-radius:99px;margin-left:4px;white-space:nowrap">'+label+'</span>';
+  return '<span style="font-size:10px;color:var(--gray-500);background:var(--gray-100);padding:1px 7px;border-radius:99px;margin-left:4px;white-space:nowrap">'+escHtml(String(label))+'</span>';
 }
 
 function setSyncStatus(s,msg){
   _syncStatus=s;
   const el=document.getElementById('syncIndicator');
   if(!el)return;
-  if(s==='idle'){el.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';el.title='Click para sincronizar con GitHub';el.style.color='var(--gray-400)';}
-  else if(s==='saving'){el.innerHTML='<svg class="spin-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>';el.title='Guardando en GitHub...';el.style.color='var(--sky-600)';}
-  else if(s==='ok'){el.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';el.title='Sincronizado con GitHub';el.style.color='var(--emerald-600)';}
+  if(s==='idle'){el.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';el.title='Click para sincronizar';el.style.color='var(--gray-400)';}
+  else if(s==='saving'){el.innerHTML='<svg class="spin-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>';el.title='Guardando...';el.style.color='var(--sky-600)';}
+  else if(s==='ok'){el.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';el.title='Sincronizado';el.style.color='var(--emerald-600)';}
   else if(s==='error'){el.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';el.title=msg||'Error de sincronización';el.style.color='var(--red-500)';}
   // Reset ok/idle after 4 seconds
   if(s==='ok'||s==='error'){setTimeout(()=>{if(_syncStatus===s)setSyncStatus('idle');},4000);}
@@ -192,7 +192,7 @@ async function syncFromGitHub(){
     render();
   }catch(e){
     console.error('[sync] GitHub sync failed',e);
-    setSyncStatus('error','Error al sincronizar con GitHub');
+    setSyncStatus('error','Error al sincronizar');
     render();
   }
 }
@@ -211,7 +211,7 @@ function saveStore(){
       console.log('[save] Guardado en GitHub:',currentDate);
     }catch(e){
       console.warn('GitHub save error',e);
-      setSyncStatus('error','Error al guardar en GitHub');
+      setSyncStatus('error','Error al guardar');
     }
     _saveTimer=null;
   },500);
@@ -356,11 +356,11 @@ function renderPollings(day,locked){
       const dur=beg&&end?calcDur(beg.time,end.time):'';
       const srvShift=beg?beg.shift:(end?end.shift:null);
       const canAct=!locked&&_canEdit(srvShift);
-      const acts=canAct?'<span class="server-actions"><button class="btn-icon" title="Editar" onclick="openPollingModal(\''+srv+'\')">'+PENCIL+'</button><button class="btn-icon danger" title="Eliminar" onclick="deletePolling(\''+srv+'\')">'+TRASH+'</button></span>':'';
+      const acts=canAct?'<span class="server-actions"><button class="btn-icon" title="Editar" onclick="openPollingModal(\''+escJs(srv)+'\')">'+PENCIL+'</button><button class="btn-icon danger" title="Eliminar" onclick="deletePolling(\''+escJs(srv)+'\')">'+TRASH+'</button></span>':'';
 
       const srvUser=beg?beg.user:(end?end.user:null);
 
-      h+='<div class="server-row'+(sinAc?' error':'')+'"><div style="display:flex;align-items:center;gap:6px;flex:1;min-width:100px"><span class="server-name">'+srv+'</span>'+_userBadge(srvUser)+(sinAc?'<span class="badge badge-red">Sin AC</span>':'')+'</div><div class="server-meta"><span><span class="label">Ini </span><span class="time-val">'+(beg?beg.time||'\u2014':'\u2014')+'</span></span><span><span class="label">Fin </span><span class="time-val">'+(end?end.time||'\u2014':'\u2014')+'</span></span>'+(dur&&dur!=='\u2014'?'<span class="dur">'+dur+'</span>':'')+acts+'</div></div>';
+      h+='<div class="server-row'+(sinAc?' error':'')+'"><div style="display:flex;align-items:center;gap:6px;flex:1;min-width:100px"><span class="server-name">'+escHtml(srv)+'</span>'+_userBadge(srvUser)+(sinAc?'<span class="badge badge-red">Sin AC</span>':'')+'</div><div class="server-meta"><span><span class="label">Ini </span><span class="time-val">'+(beg?escHtml(beg.time)||'\u2014':'\u2014')+'</span></span><span><span class="label">Fin </span><span class="time-val">'+(end?escHtml(end.time)||'\u2014':'\u2014')+'</span></span>'+(dur&&dur!=='\u2014'?'<span class="dur">'+dur+'</span>':'')+acts+'</div></div>';
     });h+='</div></div>';});h+='</div></div>';el.innerHTML=h;
 }
 
@@ -369,7 +369,7 @@ function renderBackups(day,locked){
   const addBtn=locked?'':'<button class="btn btn-primary btn-sm" onclick="openBackupModal()">+ Agregar</button>';
   let h='<div class="card"><div class="card-header"><h2>Backups</h2>'+addBtn+'</div><div class="card-body">';
   if(!day.backups.length){h+='<div class="empty-state"><p>No hay backups</p></div>';}
-  else{h+='<div style="padding:12px 16px">';day.backups.forEach((b,i)=>{if(!matchesFilter(b.name+(b.job||'')))return;const fail=b.status&&(b.status.toUpperCase().includes('FAIL')||b.status.toUpperCase().includes('SUSP'));const canAct=!locked&&_canEdit(b.shift);const canComp=!locked&&_canCompleteBackup(b);let acts='';if(canAct){acts='<span class="server-actions"><button class="btn-icon" onclick="openBackupModal('+i+')">'+PENCIL+'</button><button class="btn-icon danger" onclick="deleteBackup('+i+')">'+TRASH+'</button></span>';}else if(canComp){acts='<span class="server-actions"><button class="btn-icon" style="color:#00E5B8" title="Completar backup" onclick="openBackupModal('+i+','+true+')">'+PENCIL+'</button></span>';}const iniShow=(b.iniDate||currentDate)+' '+(b.iniTime||'\u2014');const endShow=(b.endDate||currentDate)+' '+(b.endTime||'\u2014');const isInProgress=!b.endTime&&!b.status;h+='<div class="bkp-row'+(fail?' fail':'')+(isInProgress?' bkp-inprog':'')+'"><div class="bkp-name"><span>'+b.name+'</span>'+_userBadge(b.user)+(b.job?'<span class="badge badge-gray badge-mono" style="font-size:10px">'+b.job+'</span>':'')+sBadge(b.status)+(isInProgress?'<span class="badge" style="background:rgba(0,229,184,.15);color:#00E5B8;font-size:10px;margin-left:4px">EN EJECUCI\u00d3N</span>':'')+'</div><div class="server-meta"><span><span class="label">Inicio </span><span class="time-val">'+iniShow+'</span></span><span><span class="label">Fin </span><span class="time-val">'+endShow+'</span></span>'+(b.duration?'<span class="dur">'+b.duration+'</span>':'')+acts+'</div></div>';});h+='</div>';}h+='</div></div>';el.innerHTML=h;
+  else{h+='<div style="padding:12px 16px">';day.backups.forEach((b,i)=>{if(!matchesFilter(b.name+(b.job||'')))return;const fail=b.status&&(b.status.toUpperCase().includes('FAIL')||b.status.toUpperCase().includes('SUSP'));const canAct=!locked&&_canEdit(b.shift);const canComp=!locked&&_canCompleteBackup(b);let acts='';if(canAct){acts='<span class="server-actions"><button class="btn-icon" onclick="openBackupModal('+i+')">'+PENCIL+'</button><button class="btn-icon danger" onclick="deleteBackup('+i+')">'+TRASH+'</button></span>';}else if(canComp){acts='<span class="server-actions"><button class="btn-icon" style="color:#00E5B8" title="Completar backup" onclick="openBackupModal('+i+','+true+')">'+PENCIL+'</button></span>';}const iniShow=(b.iniDate||currentDate)+' '+(b.iniTime||'\u2014');const endShow=(b.endDate||currentDate)+' '+(b.endTime||'\u2014');const isInProgress=!b.endTime&&!b.status;h+='<div class="bkp-row'+(fail?' fail':'')+(isInProgress?' bkp-inprog':'')+'"><div class="bkp-name"><span>'+escHtml(b.name)+'</span>'+_userBadge(b.user)+(b.job?'<span class="badge badge-gray badge-mono" style="font-size:10px">'+escHtml(b.job)+'</span>':'')+sBadge(b.status)+(isInProgress?'<span class="badge" style="background:rgba(0,229,184,.15);color:#00E5B8;font-size:10px;margin-left:4px">EN EJECUCI\u00d3N</span>':'')+'</div><div class="server-meta"><span><span class="label">Inicio </span><span class="time-val">'+escHtml(iniShow)+'</span></span><span><span class="label">Fin </span><span class="time-val">'+escHtml(endShow)+'</span></span>'+(b.duration?'<span class="dur">'+escHtml(b.duration)+'</span>':'')+acts+'</div></div>';});h+='</div>';}h+='</div></div>';el.innerHTML=h;
 }
 
 function renderProcesses(day,locked){
@@ -1127,7 +1127,7 @@ function _showHistoricResults(results){
   h+='<ul style="font-size:12px;color:#92400e;padding-left:16px;margin:0;line-height:1.6">';
   h+='<li>Los datos se <b>agregan</b> a los existentes en cada fecha (no se reemplazan)</li>';
   h+='<li>Si un servidor de polling ya existe para esa fecha, se actualiza la hora</li>';
-  h+='<li>Cada fecha se guarda individualmente en GitHub</li>';
+  h+='<li>Cada fecha se guarda individualmente en el servidor</li>';
   h+='</ul></div>';
   h+='</div>';
   document.getElementById('modalTitle').textContent='Importar históricos';
@@ -1837,7 +1837,7 @@ async function _renderDashboard(){
   const{period,from,to,label}=getDateRange();
   // For "all" (historico), fetch all data from GitHub first
   if(period==='all'){
-    body.innerHTML='<div style="text-align:center;padding:40px;color:var(--gray-500)"><svg class="spin" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite;margin-bottom:8px"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg><br>Cargando datos historicos desde GitHub...</div>';
+    body.innerHTML='<div style="text-align:center;padding:40px;color:var(--gray-500)"><svg class="spin" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite;margin-bottom:8px"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg><br>Cargando datos historicos del servidor...</div>';
     try{
       const allData=await ghFetchAll();
       Object.assign(store,allData);
@@ -2191,6 +2191,7 @@ function populateOperatorSelect(){
   sel.innerHTML=html;
 }
 
+function escJs(s){return escHtml(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));}
 function escHtml(s){if(!s)return'';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
 // ===== TIMELINE NOTES =====
@@ -3124,7 +3125,7 @@ function forceSync(){
   }).catch(function(e){
     console.warn('Force sync failed',e);
     setSyncStatus('error','Error al sincronizar');
-    toast('Error al sincronizar con GitHub');
+    toast('Error al sincronizar');
   });
 }
 async function _postLogin(){
