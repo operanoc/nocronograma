@@ -368,7 +368,7 @@
 <script src="extras.js?v=20261128-9"></script>
 <script>
 // Si hay una version nueva publicada, recarga una sola vez para no quedar con la vieja en cache
-var APP_VERSION='20261128-9';
+var APP_VERSION='20261211-2';
 (function(){
   fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var m=t.match(/APP_VERSION='([^']+)'/);

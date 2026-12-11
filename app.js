@@ -1681,6 +1681,20 @@ function checkSession(){
 document.getElementById('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
 document.getElementById('loginUser').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('loginPass').focus();});
 checkSession();
+// Entrada directa sin contraseña: pide una sesión al servidor (login_libre) y entra.
+// Si el servidor no responde, queda la pantalla de login como respaldo.
+async function _autoEntrar(){
+  if(_sbTok()&&sessionStorage.getItem('bitacora_user'))return;
+  var ov=document.getElementById('loginOverlay');
+  ov.classList.add('hide');
+  var res=null;
+  try{res=await sbRpc('login_libre',{});}catch(e){console.warn('[auto] login_libre',e);}
+  if(!res||!res.token||!USERS[res.username]){ov.classList.remove('hide');return;}
+  sessionStorage.setItem('bitacora_sess',res.token);_sbExpiredShown=false;
+  if(res.role){USERS[res.username].role=res.role;sessionStorage.setItem('bitacora_role',res.role);}
+  enterApp(res.username);
+}
+_autoEntrar();
 
 // ===== ADMIN DASHBOARD =====
 var _dashCalMonth,_dashCalYear,_dashCalSelected=null;
