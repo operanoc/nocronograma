@@ -11,15 +11,24 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co https://cdn.sheetjs.com; img-src 'self' data:; font-src 'self' data:;">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Bitácora NOC — bitacoranoc.com</title>
-<link rel="stylesheet" href="estilos.css?v=20261212-3">
-<link rel="stylesheet" href="tema.css?v=20261212-3">
-<link rel="stylesheet" href="tema-noc.css?v=20261212-3">
+<link rel="stylesheet" href="estilos.css?v=20261212-4">
+<link rel="stylesheet" href="tema.css?v=20261212-4">
+<link rel="stylesheet" href="tema-noc.css?v=20261212-4">
 </head>
 <body>
 
 <!-- LOGIN SCREEN -->
 <div class="login-overlay" id="loginOverlay">
   <div class="login-grid"></div>
+  <div class="login-hero">
+    <div class="lh-brand"><span class="lh-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B0F14" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>Bitácora NOC</div>
+    <div class="lh-copy">
+      <h1>Cada turno, registrado y a la vista.</h1>
+      <p>Pollings, backups, procesos y novedades del Centro de Operaciones en un solo lugar, con pase de turno y auditoría.</p>
+      <div class="lh-chips"><span>Mañana 06–14</span><span>Tarde 14–22</span><span>Noche 22–06</span></div>
+    </div>
+    <div class="lh-foot">Created by Aníbal Rivero · © 2025 Bitácora NOC | Centro de Operaciones</div>
+  </div>
   <div class="login-box">
     <div class="login-logo-hex">
       <svg viewBox="0 0 100 100" fill="none">
@@ -364,13 +373,13 @@
 </div>
 
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js" integrity="sha384-QCIdq2UMVEoSRhR3ZWZwdz2/pivLowr+eokFMdYyukq7qI26VYRxFa4Nl6FKetmL" crossorigin="anonymous"></script>
-<script src="app.js?v=20261212-3"></script>
+<script src="app.js?v=20261212-4"></script>
 
-<script src="extras.js?v=20261212-3"></script>
-<script src="tema-noc.js?v=20261212-3"></script>
+<script src="extras.js?v=20261212-4"></script>
+<script src="tema-noc.js?v=20261212-4"></script>
 <script>
 // Si hay una version nueva publicada, recarga una sola vez para no quedar con la vieja en cache
-var APP_VERSION='20261212-3';
+var APP_VERSION='20261212-4';
 (function(){
   fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var m=t.match(/APP_VERSION='([^']+)'/);
