@@ -1,0 +1,144 @@
+/* ===== Tema NOC 2026 (rediseño "sala de control") =====
+   Se carga después de tema.css. Colores aplicados en modo oscuro (html.dark),
+   que pasa a ser el modo por defecto. El modo claro conserva el tema anterior. */
+
+@font-face{font-family:"Inter";src:url("fonts/inter.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
+
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+.stat-value,.time-val,.badge-mono,.tl-time,.date-display,.server-meta .time-val{font-family:"JetBrains Mono",Consolas,monospace!important;font-variant-numeric:tabular-nums}
+
+/* ---------- Paleta ---------- */
+html.dark{
+  --bg:#0B0F14;--white:#111820;--gray-50:#0E141B;--gray-100:#151C24;--gray-200:#1F2933;
+  --gray-300:#2A3541;--gray-400:#7D8A97;--gray-500:#9AA7B4;--gray-600:#B4C0CB;
+  --gray-700:#C9D3DD;--gray-800:#E6EDF3;--gray-900:#F3F7FA;
+  --emerald-50:#13211F;--emerald-100:#173A34;--emerald-600:#2DD4BF;--emerald-700:#5EEAD4;--emerald-800:#99F6E4;
+  --sky-50:#0F1E2E;--sky-100:#16304A;--sky-600:#60A5FA;--sky-800:#BFDBFE;
+  --violet-50:#1A1730;--violet-100:#272149;--violet-600:#A78BFA;--violet-800:#DDD6FE;
+  --amber-50:#2A1E0B;--amber-100:#5C4310;--amber-600:#FBBF24;--amber-800:#FCD34D;
+  --red-50:#2D1215;--red-100:#4A1D22;--red-500:#F87171;--red-600:#FCA5A5;--red-800:#FECACA;
+  --nav:#0E141B;--nav-2:#151C24;--nav-text:#C9D3DD;--accent:#2DD4BF;
+  --radius:10px;--shadow:none;--shadow-md:0 12px 32px rgba(0,0,0,.45);
+}
+html.dark body{background:var(--bg);color:var(--gray-800)}
+html.dark ::selection{background:#2DD4BF;color:#06231F}
+
+/* ---------- Barra superior ---------- */
+html.dark .header{background:var(--nav)!important;border-bottom:1px solid var(--gray-200);box-shadow:none}
+html.dark .header-inner{min-height:62px}
+html.dark .header h1{font-size:16px;font-weight:700;letter-spacing:.2px}
+html.dark .header h1 > svg{width:34px;height:34px;padding:7px;border-radius:9px;background:var(--accent);color:#0B0F14!important;box-sizing:border-box;margin-right:10px;flex-shrink:0}
+html.dark .live-badge{white-space:nowrap;color:#4ADE80;background:#10261F;border-color:transparent;padding:5px 12px}
+html.dark .live-dot{background:#4ADE80}
+html.dark .btn-cierre{background:var(--accent);color:#06231F;font-weight:700;padding:9px 16px;border-radius:9px}
+html.dark .btn-cierre:hover{background:var(--emerald-700)}
+html.dark .header .nov-btn,html.dark .header .notif-btn{border:1px solid var(--gray-300);border-radius:9px}
+html.dark .nov-badge,html.dark .notif-badge{background:#F59E0B;color:#1A1206}
+html.dark .header .user-bar{background:transparent;border:none;border-left:1px solid var(--gray-200);border-radius:0;padding:4px 4px 4px 14px}
+html.dark .header .btn-logout{border-color:var(--gray-300)!important;border-radius:8px}
+html.dark #adminMenuBtn{border-color:var(--gray-300)!important;background:transparent!important;color:var(--emerald-700)!important}
+
+/* ---------- Barra lateral ---------- */
+html.dark .admin-menu{background:var(--nav)!important;border-right:1px solid var(--gray-200)}
+html.dark .admin-menu .menu-header{background:transparent!important;border-bottom:none!important}
+html.dark .admin-menu .menu-header span{color:var(--gray-400)!important}
+html.dark .admin-menu button.menu-item{color:var(--gray-700);border-radius:8px;margin:2px 10px;border-left:none!important;width:calc(100% - 20px)}
+html.dark .admin-menu button.menu-item:hover{background:var(--emerald-50);color:var(--emerald-700)}
+html.dark .admin-menu hr{border-top-color:var(--gray-200)!important}
+@media(min-width:1100px){
+  html.dark.sidenav .admin-menu{top:63px;width:240px}
+  html.dark.sidenav main{margin-left:240px;width:calc(100% - 240px)}
+}
+
+/* ---------- Contenido ---------- */
+html.dark main{padding:24px 28px 40px}
+html.dark .date-nav,html.dark .quick-bar{background:var(--white);border:1px solid var(--gray-200);border-left:1px solid var(--gray-200);border-radius:12px}
+html.dark .date-display{background:var(--gray-50);border:1px solid var(--gray-300);color:var(--gray-800)}
+html.dark .date-btn{background:var(--gray-50);border:1px solid var(--gray-300);color:var(--gray-700)}
+html.dark .type-select,html.dark .search-box,html.dark input,html.dark select,html.dark textarea{background:var(--bg);border-color:var(--gray-300);color:var(--gray-800)}
+html.dark .btn{border-radius:9px}
+html.dark .btn-primary{background:var(--accent);border-color:var(--accent);color:#06231F}
+html.dark .btn-primary:hover{background:var(--emerald-700)}
+html.dark .btn-outline{border-color:var(--gray-300);color:var(--gray-700);background:transparent}
+html.dark .btn-outline:hover{background:var(--gray-100)}
+
+/* Tarjetas de indicadores */
+html.dark .stats{gap:14px}
+html.dark .stat-card{background:var(--white);border:1px solid var(--gray-200);border-left:1px solid var(--gray-200)!important;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column-reverse;gap:6px}
+html.dark .stat-value{font-size:30px;font-weight:600;line-height:1.1}
+html.dark .stat-label{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--gray-500)}
+html.dark .stat-emerald{color:#4ADE80!important}
+html.dark .stat-sky{color:var(--gray-900)!important}
+html.dark .stat-violet{color:var(--gray-900)!important}
+
+/* Pestañas tipo segmento */
+html.dark .tabs-bar{display:inline-flex;gap:4px;padding:4px;background:var(--white);border:1px solid var(--gray-200)!important;border-radius:10px!important;margin-bottom:14px}
+html.dark .tab-btn{padding:9px 16px;border-radius:7px;border-bottom:none!important;color:var(--gray-700)}
+html.dark .tab-btn:hover{background:var(--gray-100)}
+html.dark .tab-btn.active{background:var(--accent);color:#06231F}
+html.dark .tabs-bar + *{border-radius:12px!important}
+
+/* Tarjetas y listas */
+html.dark .card,html.dark .timeline-card,html.dark .novedades-section{background:var(--white);border:1px solid var(--gray-200);border-radius:12px}
+html.dark .card-header,html.dark .timeline-header,html.dark .novedades-header{background:transparent;border-bottom:1px solid var(--gray-200)}
+html.dark .card-header h2{text-transform:none;letter-spacing:0;font-size:15px;font-weight:600}
+html.dark .region-group > :first-child:not(.server-row):not(.bkp-row){background:var(--gray-50);border-color:var(--gray-200)}
+html.dark .server-row,html.dark .bkp-row{border-bottom-color:var(--gray-200)}
+html.dark .server-row:nth-child(even),html.dark .bkp-row:nth-child(even){background:transparent}
+html.dark .server-row:hover,html.dark .bkp-row:hover{background:var(--gray-100)!important}
+html.dark .server-name{color:var(--gray-900)}
+html.dark .badge{border-radius:999px;text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;padding:3px 10px}
+
+/* Banner de día cerrado */
+html.dark .lock-banner{background:var(--amber-50);border:1px solid var(--amber-100);color:#E7C98A;border-radius:10px;padding:14px 18px}
+html.dark .lock-banner svg{color:var(--amber-600)}
+html.dark .lock-banner strong{color:var(--amber-800)}
+
+/* Notas del turno */
+html.dark .timeline-body{border-left:2px solid var(--gray-200);margin:14px 18px;padding-left:14px}
+html.dark .timeline-add-bar{border-top:1px solid var(--gray-200);background:transparent}
+html.dark .btn-tl-add{background:var(--gray-100);color:var(--gray-800);border-radius:9px}
+html.dark .btn-tl-add:hover{background:var(--gray-200)}
+
+/* Estado del turno */
+html.dark .ss-card{border-left:1px solid var(--amber-100)}
+html.dark .ss-card.ss-alert{border-color:var(--red-100)}
+html.dark .ss-chip{border-radius:999px}
+
+/* ---------- Columna lateral (notas y novedades a la derecha) ---------- */
+main.noc-layout{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+main.noc-layout > .noc-main{flex:999 1 560px;min-width:0}
+main.noc-layout > .noc-side{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px}
+main.noc-layout > .noc-side > *{margin-bottom:0}
+@media(min-width:1200px){main.noc-layout > .noc-side{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow-y:auto}}
+
+
+/* ---------- Modales, paneles, dashboard ---------- */
+html.dark .modal,html.dark .modal-box,html.dark .modal-content,html.dark .nov-popup,html.dark .nov-detail,html.dark .chgpw-box,html.dark .shiftsel-box{background:var(--white)!important;border:1px solid var(--gray-300);border-radius:14px!important;color:var(--gray-800)}
+html.dark .modal-overlay,html.dark .nov-popup-overlay,html.dark .nov-detail-overlay{background:rgba(5,8,12,.7)}
+html.dark .nov-panel,html.dark .notif-panel,html.dark .export-dropdown,html.dark .cal-popup{background:var(--gray-100);border:1px solid var(--gray-300);border-radius:10px;box-shadow:var(--shadow-md)}
+html.dark .dashboard-overlay{background:var(--bg)}
+html.dark .dash-header{background:var(--bg);border-bottom:1px solid var(--gray-200)}
+html.dark .dash-controls select,html.dark .dash-controls button{border-radius:9px}
+html.dark .btn-dash-active,html.dark #exportBtnWrap > button{background:var(--accent)!important;border-color:var(--accent)!important;color:#06231F!important}
+html.dark .footer{background:var(--nav);border-top-color:var(--gray-200)}
+
+/* ---------- Login ---------- */
+html.dark .login-overlay{background:#0B0F14!important}
+html.dark .login-overlay::before{background:radial-gradient(circle at 75% 15%,rgba(45,212,191,.10),transparent 55%)!important}
+html.dark .login-grid{opacity:.35}
+html.dark .login-box{background:#111820!important;border:1px solid #1F2933;border-top:1px solid #1F2933;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.5)!important}
+html.dark .login-title{color:#E6EDF3!important;letter-spacing:1px}
+html.dark .login-subtitle{color:#E6EDF3!important}
+html.dark .login-subtitle2{color:#9AA7B4!important}
+html.dark .login-input-wrap,html.dark .login-inputs-group{background:#0B0F14!important;border-color:#2A3541!important}
+html.dark .login-input-wrap input{background:transparent!important;color:#E6EDF3!important}
+html.dark .login-ic,html.dark .login-eye-btn{color:#7D8A97!important}
+html.dark .btn-login{background:#2DD4BF!important;color:#06231F!important;border-radius:10px!important;font-weight:700}
+html.dark .btn-login:hover{background:#5EEAD4!important}
+html.dark .login-remember{color:#C9D3DD!important}
+html.dark .login-forgot{color:#5EEAD4!important}
+html.dark .login-box > div[style*="border-top"]{border-top-color:#1F2933!important}
+html.dark .login-box > div[style*="border-top"] span{color:#9AA7B4!important}
+html.dark .login-footer{color:#7D8A97!important}
