@@ -124,21 +124,35 @@ html.dark .dash-controls select,html.dark .dash-controls button{border-radius:9p
 html.dark .btn-dash-active,html.dark #exportBtnWrap > button{background:var(--accent)!important;border-color:var(--accent)!important;color:#06231F!important}
 html.dark .footer{background:var(--nav);border-top-color:var(--gray-200)}
 
-/* ---------- Login ---------- */
-html.dark .login-overlay{background:#0B0F14!important}
-html.dark .login-overlay::before{background:radial-gradient(circle at 75% 15%,rgba(45,212,191,.10),transparent 55%)!important}
-html.dark .login-grid{opacity:.35}
-html.dark .login-box{background:#111820!important;border:1px solid #1F2933;border-top:1px solid #1F2933;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.5)!important}
-html.dark .login-title{color:#E6EDF3!important;letter-spacing:1px}
-html.dark .login-subtitle{color:#E6EDF3!important}
-html.dark .login-subtitle2{color:#9AA7B4!important}
-html.dark .login-input-wrap,html.dark .login-inputs-group{background:#0B0F14!important;border-color:#2A3541!important}
-html.dark .login-input-wrap input{background:transparent!important;color:#E6EDF3!important}
-html.dark .login-ic,html.dark .login-eye-btn{color:#7D8A97!important}
-html.dark .btn-login{background:#2DD4BF!important;color:#06231F!important;border-radius:10px!important;font-weight:700}
-html.dark .btn-login:hover{background:#5EEAD4!important}
-html.dark .login-remember{color:#C9D3DD!important}
-html.dark .login-forgot{color:#5EEAD4!important}
-html.dark .login-box > div[style*="border-top"]{border-top-color:#1F2933!important}
-html.dark .login-box > div[style*="border-top"] span{color:#9AA7B4!important}
-html.dark .login-footer{color:#7D8A97!important}
+/* ---------- Login (siempre con el diseño nuevo, en cualquier modo) ---------- */
+.login-overlay{background:#0B0F14!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch!important;justify-items:center;padding:0!important}
+.login-overlay::before{background:radial-gradient(circle at 80% 20%,rgba(45,212,191,.08),transparent 55%)!important}
+.login-grid{display:none}
+.login-hero{grid-column:1;grid-row:1;align-self:stretch;justify-self:stretch;position:relative;z-index:1;background:#0E141B;border-right:1px solid #1F2933;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;gap:40px;color:#E6EDF3;font-family:"Inter",system-ui,sans-serif}
+.lh-brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px}
+.lh-logo{width:40px;height:40px;border-radius:10px;background:#2DD4BF;display:flex;align-items:center;justify-content:center}
+.lh-copy{max-width:520px;display:flex;flex-direction:column;gap:18px}
+.lh-copy h1{margin:0;font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-.5px;color:#E6EDF3}
+.lh-copy p{margin:0;font-size:16px;line-height:1.55;color:#9AA7B4}
+.lh-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.lh-chips span{padding:8px 14px;border-radius:999px;background:#121A22;border:1px solid #1F2933;font-size:13px;color:#C9D3DD}
+.lh-foot{font-size:12px;color:#7D8A97}
+.login-box{grid-column:2;grid-row:1;align-self:center;margin:40px!important;width:calc(100% - 80px);max-width:400px!important;background:#111820!important;border:1px solid #1F2933;border-top:1px solid #1F2933!important;border-radius:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.5)!important;text-align:left!important}
+.login-logo-hex{display:none}
+.login-title{display:none}
+.login-subtitle{color:#E6EDF3!important;font-size:24px!important;font-weight:700!important;text-align:left;margin:0 0 4px!important}
+.login-subtitle2{color:#9AA7B4!important;text-align:left;font-size:14px!important}
+.login-input-wrap,.login-inputs-group{background:#0B0F14!important;border-color:#2A3541!important}
+.login-input-wrap input{background:transparent!important;color:#E6EDF3!important}
+.login-ic,.login-eye-btn{color:#7D8A97!important}
+.btn-login{background:#2DD4BF!important;color:#06231F!important;border-radius:10px!important;font-weight:700}
+.btn-login:hover{background:#5EEAD4!important}
+.login-remember{color:#C9D3DD!important}
+.login-forgot{color:#5EEAD4!important}
+.login-box > div[style*="border-top"]{display:none}
+.login-footer{display:none}
+@media(max-width:900px){
+  .login-overlay{grid-template-columns:minmax(0,1fr)}
+  .login-hero{display:none}
+  .login-box{grid-column:1;margin:24px auto!important;width:calc(100% - 32px)}
+}
