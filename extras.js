@@ -196,3 +196,25 @@ window.downloadBackup=async function(){
   }
 })();
 })();
+
+// ===== ACCESO LIBRE (sin login) =====
+// Entra directo con el usuario que devuelve login_libre() en Supabase.
+(function(){
+  async function autoEntrar(){
+    if(typeof currentUser!=='undefined'&&currentUser)return;
+    try{
+      var res=await sbRpc('login_libre',{});
+      if(!res||!res.token||!USERS[res.username])throw new Error('Sin sesion');
+      sessionStorage.setItem('bitacora_sess',res.token);
+      if(res.role){USERS[res.username].role=res.role;sessionStorage.setItem('bitacora_role',res.role);}
+      _sbExpiredShown=false;
+      enterApp(res.username);
+    }catch(e){
+      console.error('[acceso libre]',e);
+      document.getElementById('loginOverlay').classList.remove('hide');
+      document.getElementById('loginError').textContent='No se pudo conectar con el servidor. Recarga la pagina.';
+    }
+  }
+  window.autoEntrar=autoEntrar;
+  autoEntrar();
+})();

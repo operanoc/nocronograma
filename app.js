@@ -28,7 +28,7 @@ function _sbSessionExpired(){
   if(_sbExpiredShown||!currentUser)return;
   _sbExpiredShown=true;
   try{sessionStorage.clear();}catch(e){}
-  try{toast('Tu sesión venció. Volvé a iniciar sesión.','warn');}catch(e){}
+  try{toast('Reconectando...','warn');}catch(e){}
   setTimeout(function(){location.reload();},1500);
 }
 function _sbResp(status,obj){return{ok:status>=200&&status<300,status:status,json:async function(){return obj;},text:async function(){return JSON.stringify(obj);}};}
