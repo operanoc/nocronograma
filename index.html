@@ -11,13 +11,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co https://cdn.sheetjs.com; img-src 'self' data:; font-src 'self' data:;">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Bitácora NOC — bitacoranoc.com</title>
-<link rel="stylesheet" href="estilos.css?v=20261128-9">
-<link rel="stylesheet" href="tema.css?v=20261128-9">
+<link rel="stylesheet" href="estilos.css?v=20261212-2">
+<link rel="stylesheet" href="tema.css?v=20261212-2">
 </head>
 <body>
 
 <!-- LOGIN SCREEN -->
-<div class="login-overlay hide" id="loginOverlay">
+<div class="login-overlay" id="loginOverlay">
   <div class="login-grid"></div>
   <div class="login-box">
     <div class="login-logo-hex">
@@ -177,7 +177,7 @@
         <span class="user-name" id="userNameDisplay"></span>
         <span class="shift-badge" id="userShiftBadge"></span>
         <span class="user-bar-operator" id="userBarOperator" style="display:none;font-size:10px;color:var(--sky-600);font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title=""></span>
-        <button class="btn btn-logout" onclick="doLogout()" style="display:none">Salir</button>
+        <button class="btn btn-logout" onclick="doLogout()">Salir</button>
       </div>
       <button class="btn btn-ghost btn-sm" onclick="window.print()" title="Imprimir">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -363,12 +363,12 @@
 </div>
 
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js" integrity="sha384-QCIdq2UMVEoSRhR3ZWZwdz2/pivLowr+eokFMdYyukq7qI26VYRxFa4Nl6FKetmL" crossorigin="anonymous"></script>
-<script src="app.js?v=20261212-1"></script>
+<script src="app.js?v=20261212-2"></script>
 
-<script src="extras.js?v=20261212-1"></script>
+<script src="extras.js?v=20261212-2"></script>
 <script>
 // Si hay una version nueva publicada, recarga una sola vez para no quedar con la vieja en cache
-var APP_VERSION='20261212-1';
+var APP_VERSION='20261212-2';
 (function(){
   fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var m=t.match(/APP_VERSION='([^']+)'/);
